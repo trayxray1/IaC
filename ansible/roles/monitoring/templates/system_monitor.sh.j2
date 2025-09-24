@@ -1,0 +1,54 @@
+#!/bin/bash
+
+# System monitoring script
+LOG_FILE="/var/log/system_monitor.log"
+DATE=$(date '+%Y-%m-%d %H:%M:%S')
+
+# Function to log with timestamp
+log() {
+    echo "[$DATE] $1" >> $LOG_FILE
+}
+
+# Check system resources
+CPU_USAGE=$(top -bn1 | grep "Cpu(s)" | awk '{print $2}' | awk -F'%' '{print $1}')
+MEM_USAGE=$(free | grep Mem | awk '{printf("%.2f"), $3/$2 * 100.0}')
+DISK_USAGE=$(df -h / | awk 'NR==2{print $5}' | sed 's/%//')
+
+# Log system status
+log "CPU Usage: ${CPU_USAGE}%"
+log "Memory Usage: ${MEM_USAGE}%"
+log "Disk Usage: ${DISK_USAGE}%"
+
+# Check if services are running
+if systemctl is-active --quiet nginx; then
+    log "Nginx: Running"
+else
+    log "Nginx: Not running"
+fi
+
+if systemctl is-active --quiet docker; then
+    log "Docker: Running"
+else
+    log "Docker: Not running"
+fi
+
+if systemctl is-active --quiet app; then
+    log "App Service: Running"
+else
+    log "App Service: Not running"
+fi
+
+# Check disk space and alert if high
+if [ "$DISK_USAGE" -gt 80 ]; then
+    log "WARNING: Disk usage is high: ${DISK_USAGE}%"
+fi
+
+# Check memory usage and alert if high
+if (( $(echo "$MEM_USAGE > 80" | bc -l) )); then
+    log "WARNING: Memory usage is high: ${MEM_USAGE}%"
+fi
+
+# Clean up old log files (keep last 7 days)
+find /var/log -name "*.log" -mtime +7 -delete 2>/dev/null
+
+log "Monitoring check completed"

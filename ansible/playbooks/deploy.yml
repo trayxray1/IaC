@@ -1,0 +1,72 @@
+---
+# Deployment playbook for applications
+- name: Deploy Web Application
+  hosts: web_servers
+  become: yes
+  tasks:
+    - name: Update Nginx configuration
+      template:
+        src: nginx/nginx.conf.j2
+        dest: /etc/nginx/nginx.conf
+      notify: restart nginx
+
+    - name: Deploy static content
+      copy:
+        src: "{{ item }}"
+        dest: /usr/share/nginx/html/
+      with_fileglob:
+        - "web/*"
+      notify: restart nginx
+
+    - name: Enable and start Nginx
+      systemd:
+        name: nginx
+        enabled: yes
+        state: started
+
+  handlers:
+    - name: restart nginx
+      systemd:
+        name: nginx
+        state: restarted
+
+- name: Deploy App Application
+  hosts: app_servers
+  become: yes
+  tasks:
+    - name: Create app directory
+      file:
+        path: /opt/app
+        state: directory
+        owner: ec2-user
+        group: ec2-user
+
+    - name: Copy application files
+      copy:
+        src: "{{ item }}"
+        dest: /opt/app/
+      with_fileglob:
+        - "app/*"
+
+    - name: Install Python dependencies
+      pip:
+        requirements: /opt/app/requirements.txt
+        virtualenv: /opt/app/venv
+
+    - name: Create systemd service
+      template:
+        src: app/app.service.j2
+        dest: /etc/systemd/system/app.service
+      notify: restart app
+
+    - name: Enable and start app service
+      systemd:
+        name: app
+        enabled: yes
+        state: started
+
+  handlers:
+    - name: restart app
+      systemd:
+        name: app
+        state: restarted

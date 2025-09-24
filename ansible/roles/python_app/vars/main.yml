@@ -1,0 +1,7 @@
+---
+# Python application variables
+app_dir: "/opt/app"
+app_user: "{{ ansible_user }}"
+app_port: 80
+app_host: "0.0.0.0"
+environment: "{{ lookup('env', 'ENVIRONMENT') | default('dev') }}"

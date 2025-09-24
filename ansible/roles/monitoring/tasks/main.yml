@@ -1,0 +1,57 @@
+---
+# Monitoring setup
+- name: Install CloudWatch agent
+  yum:
+    name: amazon-cloudwatch-agent
+    state: present
+  when: ansible_os_family == "RedHat"
+
+- name: Install CloudWatch agent (Ubuntu)
+  apt:
+    name: amazon-cloudwatch-agent
+    state: present
+  when: ansible_os_family == "Debian"
+
+- name: Create CloudWatch agent configuration directory
+  file:
+    path: /opt/aws/amazon-cloudwatch-agent/etc
+    state: directory
+    mode: '0755'
+
+- name: Configure CloudWatch agent
+  template:
+    src: cloudwatch-agent.json.j2
+    dest: /opt/aws/amazon-cloudwatch-agent/etc/amazon-cloudwatch-agent.json
+    backup: yes
+  notify: restart cloudwatch
+
+- name: Start and enable CloudWatch agent
+  systemd:
+    name: amazon-cloudwatch-agent
+    state: started
+    enabled: yes
+
+- name: Install htop for system monitoring
+  yum:
+    name: htop
+    state: present
+  when: ansible_os_family == "RedHat"
+
+- name: Install htop (Ubuntu)
+  apt:
+    name: htop
+    state: present
+  when: ansible_os_family == "Debian"
+
+- name: Create monitoring script
+  template:
+    src: system_monitor.sh.j2
+    dest: /usr/local/bin/system_monitor.sh
+    mode: '0755'
+
+- name: Create cron job for monitoring
+  cron:
+    name: "System monitoring"
+    minute: "*/5"
+    job: "/usr/local/bin/system_monitor.sh"
+    user: root

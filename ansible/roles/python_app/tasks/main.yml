@@ -1,0 +1,89 @@
+---
+# Python application setup
+- name: Install Python 3 and pip
+  yum:
+    name:
+      - python3
+      - python3-pip
+      - python3-devel
+    state: present
+  when: ansible_os_family == "RedHat"
+
+- name: Install Python 3 and pip (Ubuntu)
+  apt:
+    name:
+      - python3
+      - python3-pip
+      - python3-dev
+    state: present
+  when: ansible_os_family == "Debian"
+
+- name: Install build tools
+  yum:
+    name:
+      - gcc
+      - gcc-c++
+      - make
+    state: present
+  when: ansible_os_family == "RedHat"
+
+- name: Install build tools (Ubuntu)
+  apt:
+    name:
+      - build-essential
+    state: present
+  when: ansible_os_family == "Debian"
+
+- name: Create application directory
+  file:
+    path: "{{ app_dir }}"
+    state: directory
+    owner: "{{ app_user }}"
+    group: "{{ app_user }}"
+    mode: '0755'
+
+- name: Create virtual environment
+  pip:
+    name: virtualenv
+    state: present
+
+- name: Create Python virtual environment
+  command: "python3 -m venv {{ app_dir }}/venv"
+  args:
+    creates: "{{ app_dir }}/venv"
+
+- name: Install Python dependencies
+  pip:
+    requirements: "{{ app_dir }}/requirements.txt"
+    virtualenv: "{{ app_dir }}/venv"
+    virtualenv_command: "{{ app_dir }}/venv/bin/python -m pip"
+
+- name: Create application configuration
+  template:
+    src: app_config.py.j2
+    dest: "{{ app_dir }}/config.py"
+    owner: "{{ app_user }}"
+    group: "{{ app_user }}"
+    mode: '0644'
+
+- name: Create systemd service file
+  template:
+    src: app.service.j2
+    dest: /etc/systemd/system/app.service
+    backup: yes
+  notify: restart app
+
+- name: Create log directory
+  file:
+    path: "{{ app_dir }}/logs"
+    state: directory
+    owner: "{{ app_user }}"
+    group: "{{ app_user }}"
+    mode: '0755'
+
+- name: Enable and start application service
+  systemd:
+    name: app
+    enabled: yes
+    state: started
+    daemon_reload: yes

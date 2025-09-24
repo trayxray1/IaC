@@ -1,0 +1,105 @@
+---
+# Grafana installation and configuration
+- name: Add Grafana repository
+  yum_repository:
+    name: grafana
+    description: Grafana repository
+    baseurl: https://packages.grafana.com/oss/rpm
+    repo_gpgcheck: yes
+    gpgcheck: yes
+    enabled: yes
+    gpgkey: https://packages.grafana.com/gpg.key
+  when: ansible_os_family == "RedHat"
+
+- name: Install Grafana
+  yum:
+    name: grafana
+    state: present
+  when: ansible_os_family == "RedHat"
+
+- name: Install Grafana (Ubuntu)
+  apt:
+    name: grafana
+    state: present
+  when: ansible_os_family == "Debian"
+
+- name: Create Grafana directories
+  file:
+    path: "{{ item }}"
+    state: directory
+    owner: grafana
+    group: grafana
+    mode: '0755'
+  loop:
+    - /etc/grafana/provisioning/datasources
+    - /etc/grafana/provisioning/dashboards
+    - /var/lib/grafana/dashboards
+
+- name: Configure Grafana
+  template:
+    src: grafana.ini.j2
+    dest: /etc/grafana/grafana.ini
+    owner: grafana
+    group: grafana
+    mode: '0644'
+    backup: yes
+  notify: restart grafana
+
+- name: Configure Prometheus datasource
+  template:
+    src: prometheus-datasource.yml.j2
+    dest: /etc/grafana/provisioning/datasources/prometheus.yml
+    owner: grafana
+    group: grafana
+    mode: '0644'
+  notify: restart grafana
+
+- name: Configure dashboard provisioning
+  template:
+    src: dashboard-provisioning.yml.j2
+    dest: /etc/grafana/provisioning/dashboards/dashboard.yml
+    owner: grafana
+    group: grafana
+    mode: '0644'
+  notify: restart grafana
+
+- name: Create system monitoring dashboard
+  template:
+    src: system-dashboard.json.j2
+    dest: /var/lib/grafana/dashboards/system-dashboard.json
+    owner: grafana
+    group: grafana
+    mode: '0644'
+  notify: restart grafana
+
+- name: Start and enable Grafana
+  systemd:
+    name: grafana-server
+    state: started
+    enabled: yes
+
+- name: Configure firewall for Grafana
+  firewalld:
+    port: "{{ grafana_port }}/tcp"
+    permanent: yes
+    state: enabled
+    immediate: yes
+  when: ansible_os_family == "RedHat"
+
+- name: Wait for Grafana to start
+  wait_for:
+    port: "{{ grafana_port }}"
+    delay: 10
+    timeout: 60
+
+- name: Set Grafana admin password
+  uri:
+    url: "http://localhost:{{ grafana_port }}/api/admin/users/1/password"
+    method: PUT
+    user: admin
+    password: admin
+    body_format: json
+    body:
+      password: "{{ grafana_admin_password }}"
+    status_code: 200
+  ignore_errors: yes

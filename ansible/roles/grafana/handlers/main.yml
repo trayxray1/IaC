@@ -1,0 +1,6 @@
+---
+# Grafana handlers
+- name: restart grafana
+  systemd:
+    name: grafana-server
+    state: restarted

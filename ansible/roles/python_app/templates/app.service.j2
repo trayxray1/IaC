@@ -1,0 +1,31 @@
+[Unit]
+Description=IaC Project Python Application
+After=network.target
+
+[Service]
+Type=simple
+User={{ app_user }}
+Group={{ app_user }}
+WorkingDirectory={{ app_dir }}
+Environment=ENVIRONMENT={{ environment }}
+Environment=FLASK_ENV=production
+Environment=FLASK_APP=app.py
+ExecStart={{ app_dir }}/venv/bin/gunicorn --bind {{ app_host }}:{{ app_port }} --workers 4 --timeout 120 app:app
+ExecReload=/bin/kill -s HUP $MAINPID
+Restart=always
+RestartSec=10
+
+# Logging
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=iac-app
+
+# Security
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths={{ app_dir }}
+
+[Install]
+WantedBy=multi-user.target

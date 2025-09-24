@@ -1,0 +1,39 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Action": [
+        "ec2:*",
+        "rds:*",
+        "s3:*",
+        "iam:*",
+        "route53:*",
+        "acm:*",
+        "cloudwatch:*",
+        "logs:*",
+        "elasticloadbalancing:*",
+        "autoscaling:*",
+        "elasticache:*",
+        "secretsmanager:*",
+        "kms:*",
+        "ssm:*",
+        "cloudtrail:*",
+        "config:*",
+        "guardduty:*",
+        "securityhub:*"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Effect": "Deny",
+      "Action": [
+        "iam:DeleteRole",
+        "iam:DeleteRolePolicy",
+        "iam:DetachRolePolicy",
+        "iam:PutRolePolicy"
+      ],
+      "Resource": "arn:aws:iam::*:role/TerraformExecutionRole"
+    }
+  ]
+}

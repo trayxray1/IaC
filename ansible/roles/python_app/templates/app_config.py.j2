@@ -1,0 +1,56 @@
+import os
+
+class Config:
+    """Base configuration class"""
+    SECRET_KEY = os.environ.get('SECRET_KEY') or 'dev-secret-key-change-in-production'
+    ENVIRONMENT = os.environ.get('ENVIRONMENT', 'dev')
+    DEBUG = False
+    TESTING = False
+    
+    # Database configuration
+    DB_HOST = os.environ.get('DB_HOST', 'localhost')
+    DB_PORT = os.environ.get('DB_PORT', '3306')
+    DB_NAME = os.environ.get('DB_NAME', 'iacdb')
+    DB_USER = os.environ.get('DB_USER', 'admin')
+    DB_PASSWORD = os.environ.get('DB_PASSWORD', '')
+    
+    # Redis configuration
+    REDIS_HOST = os.environ.get('REDIS_HOST', 'localhost')
+    REDIS_PORT = os.environ.get('REDIS_PORT', '6379')
+    REDIS_DB = os.environ.get('REDIS_DB', '0')
+    
+    # Logging configuration
+    LOG_LEVEL = os.environ.get('LOG_LEVEL', 'INFO')
+    LOG_FILE = os.environ.get('LOG_FILE', '/opt/app/logs/app.log')
+    
+    # Monitoring
+    ENABLE_METRICS = os.environ.get('ENABLE_METRICS', 'true').lower() == 'true'
+    METRICS_PORT = int(os.environ.get('METRICS_PORT', '9090'))
+
+class DevelopmentConfig(Config):
+    """Development configuration"""
+    DEBUG = True
+    LOG_LEVEL = 'DEBUG'
+
+class ProductionConfig(Config):
+    """Production configuration"""
+    DEBUG = False
+    LOG_LEVEL = 'WARNING'
+
+class TestingConfig(Config):
+    """Testing configuration"""
+    TESTING = True
+    DEBUG = True
+
+# Configuration mapping
+config = {
+    'development': DevelopmentConfig,
+    'production': ProductionConfig,
+    'testing': TestingConfig,
+    'default': DevelopmentConfig
+}
+
+def get_config():
+    """Get configuration based on environment"""
+    env = os.environ.get('ENVIRONMENT', 'development')
+    return config.get(env, config['default'])

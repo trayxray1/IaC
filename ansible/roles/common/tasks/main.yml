@@ -1,0 +1,65 @@
+---
+# Common tasks for all servers
+- name: Update system packages
+  yum:
+    name: "*"
+    state: latest
+  when: ansible_os_family == "RedHat"
+
+- name: Install essential packages
+  yum:
+    name:
+      - curl
+      - wget
+      - git
+      - htop
+      - vim
+      - unzip
+      - jq
+    state: present
+  when: ansible_os_family == "RedHat"
+
+- name: Install essential packages (Ubuntu)
+  apt:
+    name:
+      - curl
+      - wget
+      - git
+      - htop
+      - vim
+      - unzip
+      - jq
+    state: present
+  when: ansible_os_family == "Debian"
+
+- name: Create application user
+  user:
+    name: "{{ app_user }}"
+    groups: docker
+    append: yes
+    shell: /bin/bash
+    create_home: yes
+
+- name: Set up SSH key for app user
+  authorized_key:
+    user: "{{ app_user }}"
+    key: "{{ lookup('file', '~/.ssh/id_rsa.pub') }}"
+  when: app_user != "ec2-user"
+
+- name: Configure timezone
+  timezone:
+    name: "{{ timezone }}"
+
+- name: Configure NTP
+  service:
+    name: chronyd
+    state: started
+    enabled: yes
+  when: ansible_os_family == "RedHat"
+
+- name: Configure NTP (Ubuntu)
+  service:
+    name: ntp
+    state: started
+    enabled: yes
+  when: ansible_os_family == "Debian"

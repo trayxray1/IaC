@@ -1,0 +1,36 @@
+---
+# Main setup playbook for IaC project
+- name: Setup Web Servers
+  hosts: web_servers
+  become: yes
+  roles:
+    - common
+    - nginx
+    - monitoring
+
+- name: Setup App Servers
+  hosts: app_servers
+  become: yes
+  roles:
+    - common
+    - docker
+    - python_app
+    - monitoring
+
+- name: Setup Database Servers
+  hosts: database_servers
+  become: yes
+  roles:
+    - common
+    - mysql
+    - monitoring
+
+- name: Setup Monitoring Servers
+  hosts: monitoring_servers
+  become: yes
+  roles:
+    - common
+    - prometheus
+    - grafana
+    - elasticsearch
+    - kibana

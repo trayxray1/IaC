@@ -1,0 +1,5 @@
+---
+# Common variables
+app_user: "ec2-user"
+timezone: "UTC"
+environment: "{{ lookup('env', 'ENVIRONMENT') | default('dev') }}"

@@ -1,0 +1,11 @@
+---
+# Python application handlers
+- name: restart app
+  systemd:
+    name: app
+    state: restarted
+
+- name: reload app
+  systemd:
+    name: app
+    state: reloaded
