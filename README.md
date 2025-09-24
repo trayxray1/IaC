@@ -327,10 +327,11 @@ MIT License - см. файл [LICENSE](LICENSE)
 
 ## 📞 Поддержка
 
-- **Issues**: [GitHub Issues](https://github.com/your-repo/issues)
-- **Discussions**: [GitHub Discussions](https://github.com/your-repo/discussions)
-- **Email**: support@your-domain.com
+- **Issues**: [GitHub Issues](https://github.com/IaC/issues)
+- **Discussions**: [GitHub Discussions](https://github.com/IaC/discussions)
+- **Email**: trayxray1@gmail.com
 
 ---
 
 **Создано с ❤️ для автоматизации инфраструктуры**
+
